@@ -4,3 +4,14 @@ node_modules/
 __pycache__/
 *.pyc
 !payswift/server.pyc
+
+# Python tooling / build artifacts
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Generated eval output
+eval-report.json

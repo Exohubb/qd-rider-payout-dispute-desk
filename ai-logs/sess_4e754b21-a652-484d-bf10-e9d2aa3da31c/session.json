@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "dataModelVersion": 1,
+  "id": "sess_4e754b21-a652-484d-bf10-e9d2aa3da31c",
+  "title": "Rider Payout Dispute Desk — complete",
+  "agentMode": "vibe",
+  "workspacePaths": [
+    "/home/exo/projects/procureyard-1"
+  ],
+  "rootPaths": [
+    "/home/exo/projects/procureyard-1"
+  ],
+  "createdAt": "2026-09-30T17:10:09.789Z",
+  "lastModifiedAt": "2026-09-30T21:03:13.341Z",
+  "modelId": "claude-opus-5.5",
+  "autopilot": true,
+  "effortLevel": "high",
+  "semanticReviewEnabled": true,
+  "disableAutoCompaction": false,
+  "ftaEnabled": false,
+  "workflowsEnabled": false,
+  "specPlanEnabled": false,
+  "specWorkflow": "quick",
+  "specSkipClarificationEnabled": true,
+  "description": "All 10 build steps done and verified: agent + policy engine + PaySwift outbox worker + ops UI + eval harness. Full stack passes 33/33 evals and 112 unit tests.",
+  "status": "idle",
+  "_meta": {
+    "kiro": {
+      "policyPreset": [
+        "edit-workspace"
+      ],
+      "shellType": "bash"
+    }
+  }
+}

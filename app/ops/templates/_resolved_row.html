@@ -1,0 +1,10 @@
+{#
+  _resolved_row.html - the HTMX swap target returned after approve/reject.
+  Replaces the item's table row with a one-line result so the queue updates in
+  place without a full page reload.
+#}
+<tr id="row-{{ pending_id }}">
+  <td colspan="6" class="muted">
+    {% if result.ok %}✓ {{ result.message }}{% else %}⚠ {{ result.message }}{% endif %}
+  </td>
+</tr>

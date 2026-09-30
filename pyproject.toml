@@ -1,0 +1,64 @@
+# =============================================================================
+# pyproject.toml
+# -----------------------------------------------------------------------------
+# Project metadata, runtime dependencies and tooling config for the Rider Payout
+# Dispute Desk. This is the single source of truth for how the "app" and
+# "worker" containers are built and how the dev tools (pytest, ruff, mypy) run.
+#
+# Dependency groups:
+#   - runtime : FastAPI web app + worker (Postgres via SQLAlchemy/psycopg,
+#               Redis, httpx for PaySwift + LLM calls, Jinja2 for the ops UI).
+#   - dev     : test + lint + type-check tooling (installed in CI and locally).
+#
+# We pin to compatible-release ranges (~=) so builds are reproducible enough for
+# an assignment while still allowing patch updates.
+# =============================================================================
+
+[project]
+name = "qd-dispute-desk"
+version = "0.1.0"
+description = "Agentic rider payout dispute desk for QuickDrop (ProcureYard take-home)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi~=0.115",
+    "uvicorn[standard]~=0.32",
+    "pydantic~=2.9",
+    "pydantic-settings~=2.6",
+    "sqlalchemy~=2.0",
+    "psycopg[binary]~=3.2",
+    "redis~=5.2",
+    "httpx~=0.27",
+    "jinja2~=3.1",
+    "python-multipart~=0.0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest~=8.3",
+    "pytest-asyncio~=0.24",
+    "ruff~=0.7",
+    "mypy~=1.13",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*", "worker*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true

@@ -1,0 +1,41 @@
+{#
+  base.html - shared layout for the ops console.
+  Loads HTMX from a CDN for inline approve/reject, and ships minimal inline CSS
+  so the page is readable with no build step or external stylesheet.
+#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Ops Console{% endblock %} · QuickDrop Dispute Desk</title>
+  <script src="https://unpkg.com/htmx.org@2.0.3" crossorigin="anonymous"></script>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 1.5rem;
+           max-width: 1100px; margin-inline: auto; line-height: 1.4; }
+    h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 2rem; }
+    a { color: #2563eb; text-decoration: none; } a:hover { text-decoration: underline; }
+    table { border-collapse: collapse; width: 100%; margin-top: .5rem; font-size: .92rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #8883; vertical-align: top; }
+    th { font-weight: 600; }
+    .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .78rem; }
+    .approval { background: #f59e0b22; color: #b45309; }
+    .escalation { background: #ef444422; color: #b91c1c; }
+    button { font: inherit; padding: .3rem .7rem; border-radius: 6px; border: 1px solid #8886;
+             background: #2563eb; color: #fff; cursor: pointer; }
+    button.reject { background: #6b7280; }
+    .muted { color: #6b7280; font-size: .85rem; }
+    .trace-step { border-left: 3px solid #8884; padding: .2rem .7rem; margin: .3rem 0; }
+    pre { white-space: pre-wrap; word-break: break-word; margin: .2rem 0; font-size: .82rem; }
+    .rider { background: #10b98122; color: #047857; } .agent { background: #6366f122; color: #4338ca; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/ops">&larr; Ops Console</a>
+    <h1>{% block heading %}{% endblock %}</h1>
+  </header>
+  {% block content %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,48 @@
+{#
+  rider.html - one rider's full picture for ops: the conversation transcript,
+  the disputes the agent opened (with status + outcome), and the ordered trace
+  of exactly what the agent did (the same steps as GET /trace).
+#}
+{% extends "base.html" %}
+{% block title %}{{ rider_id }}{% endblock %}
+{% block heading %}Rider {{ rider_id }}{% endblock %}
+{% block content %}
+
+<h2>Conversation</h2>
+{% if turns %}
+  {% for t in turns %}
+  <p><span class="pill {{ t.role }}">{{ t.role }}</span> {{ t.text }}
+     <span class="muted">{{ t.at }}</span></p>
+  {% endfor %}
+{% else %}<p class="muted">No messages.</p>{% endif %}
+
+<h2>Disputes</h2>
+{% if disputes %}
+<table>
+  <thead><tr><th>Scope</th><th>Category</th><th>Owed</th><th>Status</th><th>Outcome</th></tr></thead>
+  <tbody>
+    {% for d in disputes %}
+    <tr>
+      <td>{{ d.scope }}{% if d.trip_id %} · {{ d.trip_id }}{% elif d.day %} · {{ d.day }}{% endif %}</td>
+      <td>{{ d.category }}</td>
+      <td>{% if d.owed %}₹{{ d.owed }}{% else %}—{% endif %}</td>
+      <td>{{ d.status }}</td>
+      <td>{{ d.outcome or "—" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="muted">No disputes.</p>{% endif %}
+
+<h2>What the agent did (trace)</h2>
+{% if trace %}
+  {% for s in trace %}
+  <div class="trace-step">
+    <strong>{{ s.type }}</strong> · {{ s.name }} <span class="muted">{{ s.at }}</span>
+    {% if s.input is not none %}<pre>in:  {{ s.input | tojson }}</pre>{% endif %}
+    {% if s.output is not none %}<pre>out: {{ s.output | tojson }}</pre>{% endif %}
+  </div>
+  {% endfor %}
+{% else %}<p class="muted">No trace.</p>{% endif %}
+
+{% endblock %}

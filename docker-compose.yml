@@ -1,6 +1,94 @@
-# Starter file. Add your own services (your app, Postgres) next to payswift. Leave payswift as it is.
+# =============================================================================
+# docker-compose.yml
+# -----------------------------------------------------------------------------
+# `docker compose up` starts the whole system:
+#   - db        : Postgres (state: riders, disputes, conversations, trace, outbox)
+#   - redis     : rate-limiter tokens, circuit-breaker state, per-rider locks, dedupe
+#   - app       : the FastAPI dispute-desk API on :8000 (the grader talks to this)
+#   - worker    : background payout sender/reconciler (same image, different command)
+#   - payswift  : the provided sandbox, LEFT EXACTLY AS SHIPPED
+#
+# app + worker share one image (built from ./Dockerfile) and the same env_file.
+# The app waits for db + redis + payswift to be healthy before starting so
+# migrations and the data load have something to connect to.
+# =============================================================================
+
 services:
+  # --- Provided PaySwift sandbox: do not modify (per the brief) ---------------
   payswift:
     build: ./payswift
     ports:
       - "8081:8081"
+    healthcheck:
+      # PaySwift exposes GET /health; python is present in its image.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Postgres --------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-disputes}
+      POSTGRES_USER: ${POSTGRES_USER:-disputes}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-disputes}
+    # No named volume on purpose: the schema is created from metadata on every
+    # startup, so the DB is intentionally ephemeral (a fresh system each
+    # `compose up`). This matches the "run each conversation against a fresh
+    # system" requirement and avoids stale-schema surprises.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-disputes} -d ${POSTGRES_DB:-disputes}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Redis -----------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # --- Dispute-desk API ------------------------------------------------------
+  app:
+    build: .
+    env_file: .env
+    environment:
+      # Ensure in-compose service names win over any host-oriented .env values.
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      PAYSWIFT_BASE_URL: http://payswift:8081
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      payswift:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # --- Background worker (same image, worker entrypoint) ---------------------
+  worker:
+    build: .
+    command: ["python", "-m", "worker.main"]
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      REDIS_URL: redis://redis:6379/0
+      PAYSWIFT_BASE_URL: http://payswift:8081
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      payswift:
+        condition: service_healthy

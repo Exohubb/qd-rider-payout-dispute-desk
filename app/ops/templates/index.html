@@ -1,0 +1,58 @@
+{#
+  index.html - the ops landing page.
+  Two sections: the queue of items waiting on a human (with inline approve/reject
+  via HTMX), and the list of rider conversations to drill into.
+#}
+{% extends "base.html" %}
+{% block title %}Pending queue{% endblock %}
+{% block heading %}Rider Payout Dispute Desk — Ops{% endblock %}
+{% block content %}
+
+<h2>Waiting for you ({{ pending|length }})</h2>
+{% if pending %}
+<table>
+  <thead>
+    <tr><th>Rider</th><th>Type</th><th>Amount</th><th>Reason</th><th>Since</th><th>Action</th></tr>
+  </thead>
+  <tbody>
+    {% for item in pending %}
+    <tr id="row-{{ item.id }}">
+      <td><a href="/ops/rider/{{ item.rider_id }}">{{ item.rider_id }}</a></td>
+      <td><span class="pill {{ item.type }}">{{ item.type }}</span></td>
+      <td>{% if item.amount is not none %}₹{{ item.amount }}{% else %}—{% endif %}</td>
+      <td>{{ item.reason }}</td>
+      <td class="muted">{{ item.created_at }}</td>
+      <td>
+        <button hx-post="/ops/approve/{{ item.id }}" hx-target="#row-{{ item.id }}"
+                hx-swap="outerHTML">Approve</button>
+        <button class="reject" hx-post="/ops/reject/{{ item.id }}" hx-target="#row-{{ item.id }}"
+                hx-swap="outerHTML">Reject</button>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">Nothing waiting. All caught up.</p>
+{% endif %}
+
+<h2>Conversations ({{ riders|length }})</h2>
+{% if riders %}
+<table>
+  <thead><tr><th>Rider</th><th>Messages</th><th>Pending</th><th>Last activity</th></tr></thead>
+  <tbody>
+    {% for r in riders %}
+    <tr>
+      <td><a href="/ops/rider/{{ r.rider_id }}">{{ r.rider_id }}</a></td>
+      <td>{{ r.messages }}</td>
+      <td>{% if r.pending %}<span class="pill approval">{{ r.pending }}</span>{% else %}0{% endif %}</td>
+      <td class="muted">{{ r.last_at }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No conversations yet.</p>
+{% endif %}
+
+{% endblock %}
